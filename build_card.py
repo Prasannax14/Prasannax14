@@ -36,14 +36,18 @@ if TOKEN:
     contribs = f'{d["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"]:,}'
 
 avatar = ""
-img = HERE / "assets" / "avatar.png"
-if img.exists():
-    b64 = base64.b64encode(img.read_bytes()).decode()
-    avatar = (f'<image href="data:image/png;base64,{b64}" x="592" y="82" width="216" height="216" '
-              f'preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>')
+avatar_uri = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+for ext, mime in (("png", "image/png"), ("jpg", "image/jpeg"), ("jpeg", "image/jpeg"), ("webp", "image/webp")):
+    img = HERE / "assets" / f"avatar.{ext}"
+    if img.exists():
+        b64 = base64.b64encode(img.read_bytes()).decode()
+        avatar = (f'<image href="data:{mime};base64,{b64}" x="592" y="82" width="216" height="216" '
+                  f'preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>')
+        avatar_uri = f"data:{mime};base64,{b64}"
+        break
 
 vals = {**PROFILE, "USER": USER, "REPOS": user["public_repos"], "STARS": stars,
-        "CONTRIBS": contribs, "FOLLOWERS": user["followers"], "AVATAR": avatar}
+        "CONTRIBS": contribs, "FOLLOWERS": user["followers"], "AVATAR": avatar, "AVATAR_URI": avatar_uri}
 svg = (HERE / "card.template.svg").read_text()
 for k, v in vals.items(): svg = svg.replace("{{%s}}" % k, str(v))
 (HERE / "card.svg").write_text(svg)
