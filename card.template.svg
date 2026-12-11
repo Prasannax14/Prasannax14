@@ -13,40 +13,67 @@
   </defs>
   <style>
     .f{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}
+
+    /* intro animation: plays once, then holds the final state */
+    .a{animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+    @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+    @keyframes fadein{from{opacity:0}to{opacity:1}}
+    @keyframes wipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+    @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+    @keyframes band{from{transform:translateY(92px)}to{transform:none}}
+
+    .stripes{animation:fadein 1s .2s}
+    .r1{animation:rise .6s .10s}
+    .r2{animation:rise .7s .25s}
+    .r3{animation:rise .6s .65s}
+    .r4{animation:rise .6s .80s}
+    .r5{animation:rise .6s .90s}
+    .bar{transform-box:fill-box;transform-origin:left center;animation:wipe .5s .55s}
+    .photo{transform-box:fill-box;transform-origin:center;animation:pop .7s .40s}
+    .outline{stroke-dasharray:1;animation:draw 1s 1s}
+    .band{animation:band .6s .70s}
+    .n1{animation:rise .5s 1.10s}
+    .n2{animation:rise .5s 1.20s}
+    .n3{animation:rise .5s 1.30s}
+    .n4{animation:rise .5s 1.40s}
+    .n5{animation:fadein .6s 1.50s}
+
+    @media (prefers-reduced-motion: reduce){ .a{animation:none !important} }
   </style>
 
   <g clip-path="url(#card)">
     <rect width="900" height="440" fill="#0E0E10"/>
-    <rect x="520" y="0" width="380" height="348" fill="url(#stripes)" fill-opacity="0.28" mask="url(#stripeMask)"/>
+    <rect class="a stripes" x="520" y="0" width="380" height="348" fill="url(#stripes)" fill-opacity="0.28" mask="url(#stripeMask)"/>
 
     <!-- header line -->
-    <text x="48" y="48" class="f" font-size="13" fill="#8C8C93">{{TAGLINE}}</text>
-    <text x="560" y="48" text-anchor="end" class="f" font-size="13" fill="#8C8C93">@{{USER}}</text>
+    <text class="a r1 f" x="48" y="48" font-size="13" fill="#8C8C93">{{TAGLINE}}</text>
+    <text class="a r1 f" x="560" y="48" text-anchor="end" font-size="13" fill="#8C8C93">@{{USER}}</text>
 
     <!-- identity -->
-    <text x="44" y="164" class="f" font-size="82" font-weight="800" letter-spacing="-3" fill="#F5F5F2">{{NAME}}</text>
-    <rect x="48" y="184" width="56" height="6" fill="#D1122B"/>
-    <text x="48" y="228" class="f" font-size="22" font-weight="700" letter-spacing="1" fill="#EF3E52">{{ROLE}}</text>
-    <text x="48" y="272" class="f" font-size="16" font-weight="600" fill="#F5F5F2">{{STACK}}</text>
-    <text x="48" y="300" class="f" font-size="14" fill="#8C8C93">{{LOCATION}}</text>
+    <text class="a r2 f" x="44" y="164" font-size="82" font-weight="800" letter-spacing="-3" fill="#F5F5F2">{{NAME}}</text>
+    <rect class="a bar" x="48" y="184" width="56" height="6" fill="#D1122B"/>
+    <text class="a r3 f" x="48" y="228" font-size="22" font-weight="700" letter-spacing="1" fill="#EF3E52">{{ROLE}}</text>
+    <text class="a r4 f" x="48" y="272" font-size="16" font-weight="600" fill="#F5F5F2">{{STACK}}</text>
+    <text class="a r5 f" x="48" y="300" font-size="14" fill="#8C8C93">{{LOCATION}}</text>
 
-    <!-- photo: offset outline, plate, image -->
-    <rect x="634" y="50" width="232" height="292" rx="16" fill="none" stroke="#D1122B" stroke-width="2"/>
-    <rect x="620" y="36" width="232" height="292" rx="16" fill="#1A1A1E"/>
-    <image href="{{AVATAR_URI}}" x="620" y="36" width="232" height="292" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)"/>
+    <!-- photo: plate + image pop in, then the red outline draws itself -->
+    <g class="a photo">
+      <rect x="620" y="36" width="232" height="292" rx="16" fill="#1A1A1E"/>
+      <image href="{{AVATAR_URI}}" x="620" y="36" width="232" height="292" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)"/>
+    </g>
+    <rect class="a outline" x="634" y="50" width="232" height="292" rx="16" pathLength="1" fill="none" stroke="#D1122B" stroke-width="2"/>
 
-    <!-- stats band -->
-    <rect y="348" width="900" height="92" fill="#D1122B"/>
-    <g class="f" fill="#fff">
-      <text x="48"  y="378" font-size="13" fill-opacity="0.8">Repositories</text>
-      <text x="228" y="378" font-size="13" fill-opacity="0.8">Stars</text>
-      <text x="368" y="378" font-size="13" fill-opacity="0.8">Contributions</text>
-      <text x="548" y="378" font-size="13" fill-opacity="0.8">Followers</text>
-      <text x="48"  y="416" font-size="30" font-weight="800">{{REPOS}}</text>
-      <text x="228" y="416" font-size="30" font-weight="800">{{STARS}}</text>
-      <text x="368" y="416" font-size="30" font-weight="800">{{CONTRIBS}}</text>
-      <text x="548" y="416" font-size="30" font-weight="800">{{FOLLOWERS}}</text>
-      <text x="852" y="416" text-anchor="end" font-size="13" fill-opacity="0.85">{{SITE}}</text>
+    <!-- stats band slides up, numbers follow -->
+    <g class="a band">
+      <rect y="348" width="900" height="92" fill="#D1122B"/>
+      <g class="f" fill="#fff">
+        <g class="a n1"><text x="48"  y="378" font-size="13" fill-opacity="0.8">Repositories</text><text x="48"  y="416" font-size="30" font-weight="800">{{REPOS}}</text></g>
+        <g class="a n2"><text x="228" y="378" font-size="13" fill-opacity="0.8">Stars</text><text x="228" y="416" font-size="30" font-weight="800">{{STARS}}</text></g>
+        <g class="a n3"><text x="368" y="378" font-size="13" fill-opacity="0.8">Contributions</text><text x="368" y="416" font-size="30" font-weight="800">{{CONTRIBS}}</text></g>
+        <g class="a n4"><text x="548" y="378" font-size="13" fill-opacity="0.8">Followers</text><text x="548" y="416" font-size="30" font-weight="800">{{FOLLOWERS}}</text></g>
+        <text class="a n5" x="852" y="416" text-anchor="end" font-size="13" fill-opacity="0.85">{{SITE}}</text>
+      </g>
     </g>
   </g>
 </svg>
